@@ -580,6 +580,51 @@
       padding: 14px 4px;
     }
 
+    .lb-host-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .lb-host-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .lb-pin-input {
+      width: 96px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .lb-remove-btn {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+    }
+
+    html[data-theme="dark"] .lb-remove-btn {
+      background: #7f1d1d;
+      color: #fecaca;
+      border-color: #ef4444;
+    }
+
+    .lb-host-status {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
     /* Shop Screen */
     .shop-screen {
       max-width: 780px;
@@ -755,6 +800,21 @@
           <div class="lb-sub" id="lbSubText">
             Tracks wins and losses automatically per nickname. Use a fun nickname rather than your real name.
           </div>
+          <div class="lb-host-bar">
+            <button class="small-btn" id="hostModeToggleBtn" type="button">Host Mode: Locked</button>
+          </div>
+          <div class="lb-host-controls hidden" id="hostUnlockControls">
+            <input
+              type="password"
+              id="hostPinInput"
+              class="lb-pin-input"
+              maxlength="16"
+              placeholder="Host PIN (1234)"
+              aria-label="Host PIN"
+            />
+            <button class="small-btn" id="unlockHostBtn" type="button">Unlock</button>
+          </div>
+          <div class="lb-host-status hidden" id="hostStatusText"></div>
           <table class="lb-table">
             <thead>
               <tr>
@@ -762,6 +822,7 @@
                 <th>Player</th>
                 <th>W</th>
                 <th>L</th>
+                <th id="lbActionHeader" class="hidden">Del</th>
               </tr>
             </thead>
             <tbody id="leaderboardBody"></tbody>
@@ -819,7 +880,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const SYMBOLS = ["●", "■", "▲", "◆", "✚", "⬡", "★"];
     const BASE_WEIGHTS = [38, 20, 14, 10, 7, 7, 4];
@@ -908,6 +969,8 @@
     const LEADERBOARD_STORAGE_KEY = "symbol_matcher_leaderboard_v1";
     const ACTIVE_NICKNAME_KEY = "symbol_matcher_active_nickname_v1";
     const NICKNAME_PRESETS = ["StarSeeker", "PixelFox", "NovaAce", "CometDash", "Orbitkid", "EchoByte"];
+    // Convenience guard PIN for client-side static HTML only (not strong server-side security).
+    const HOST_PIN = "1234";
 
     const RULES_TEXT = `HOW TO PLAY & HOW POINTS WORK
 
@@ -1118,6 +1181,14 @@ Controls:
     const leaderboardBody = document.getElementById("leaderboardBody");
     const lbSyncBadge = document.getElementById("lbSyncBadge");
     const lbSubText = document.getElementById("lbSubText");
+    const hostModeToggleBtn = document.getElementById("hostModeToggleBtn");
+    const hostUnlockControls = document.getElementById("hostUnlockControls");
+    const hostPinInput = document.getElementById("hostPinInput");
+    const unlockHostBtn = document.getElementById("unlockHostBtn");
+    const hostStatusText = document.getElementById("hostStatusText");
+    const lbActionHeader = document.getElementById("lbActionHeader");
+
+    let hostModeUnlocked = false;
 
     const pointsLabel = document.getElementById("pointsLabel");
     const bonusLabel = document.getElementById("bonusLabel");
@@ -1193,6 +1264,11 @@ Controls:
 
     function renderLeaderboard() {
       renderPlayerSelector();
+      lbActionHeader.classList.toggle("hidden", !hostModeUnlocked);
+      hostModeToggleBtn.textContent = hostModeUnlocked ? "Host Mode: Unlocked (Lock)" : "Host Mode: Locked";
+      hostUnlockControls.classList.toggle("hidden", hostModeUnlocked);
+      hostStatusText.classList.toggle("hidden", !hostModeUnlocked && !hostStatusText.textContent);
+
       const map = getCombinedLeaderboardMap();
       const rows = Object.entries(map)
         .map(([id, entry]) => ({
@@ -1209,11 +1285,12 @@ Controls:
 
       const activeId = nicknameToDocId(activeNickname);
       leaderboardBody.innerHTML = "";
+      const colSpanCount = hostModeUnlocked ? 5 : 4;
 
       if (rows.length === 0) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = 4;
+        td.colSpan = colSpanCount;
         td.className = "lb-empty";
         td.textContent = "No wins or losses recorded yet.";
         tr.appendChild(td);
@@ -1240,6 +1317,20 @@ Controls:
         lossesTd.textContent = String(row.losses);
 
         tr.append(rankTd, nameTd, winsTd, lossesTd);
+
+        if (hostModeUnlocked) {
+          const delTd = document.createElement("td");
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "lb-remove-btn";
+          delBtn.textContent = "✕";
+          delBtn.title = `Remove ${row.nickname}`;
+          delBtn.setAttribute("aria-label", `Remove ${row.nickname}`);
+          delBtn.addEventListener("click", () => removeLeaderboardPlayer(row.id, row.nickname));
+          delTd.appendChild(delBtn);
+          tr.appendChild(delTd);
+        }
+
         leaderboardBody.appendChild(tr);
       });
 
@@ -1249,6 +1340,60 @@ Controls:
       } else {
         lbSyncBadge.textContent = "Local Save";
         lbSubText.textContent = `Active: ${activeNickname} • Saved locally in this browser.`;
+      }
+    }
+
+    async function removeLeaderboardPlayer(docId, displayNickname) {
+      if (!hostModeUnlocked) return;
+      const targetId = docId || nicknameToDocId(displayNickname);
+      if (!targetId) return;
+
+      if (localLeaderboard[targetId]) {
+        delete localLeaderboard[targetId];
+        saveLocalLeaderboard(localLeaderboard);
+      }
+      if (cloudEnabled && remoteLeaderboard[targetId]) {
+        delete remoteLeaderboard[targetId];
+      }
+
+      if (nicknameToDocId(activeNickname) === targetId) {
+        const fallbackName = NICKNAME_PRESETS.find((n) => nicknameToDocId(n) !== targetId) || NICKNAME_PRESETS[0];
+        activeNickname = fallbackName;
+        saveActiveNickname(activeNickname);
+        ensurePlayerInLocalMap(activeNickname);
+      }
+
+      renderLeaderboard();
+      hostStatusText.textContent = `Removed "${sanitizeNickname(displayNickname)}" from leaderboard.`;
+
+      if (cloudEnabled && cloudReady && db && currentUser) {
+        try {
+          const ref = doc(db, "artifacts", appId, "public", "data", "leaderboard", targetId);
+          await deleteDoc(ref);
+        } catch (err) {
+          console.warn("Failed to remove player from shared leaderboard:", err);
+          hostStatusText.textContent = `Removed locally; cloud sync had an issue.`;
+        }
+      }
+    }
+
+    function setHostModeLocked() {
+      hostModeUnlocked = false;
+      hostPinInput.value = "";
+      hostStatusText.textContent = "Host Mode locked. Client-side PIN is a basic convenience guard, not strong server security.";
+      renderLeaderboard();
+    }
+
+    function attemptUnlockHostMode() {
+      const entered = (hostPinInput.value || "").trim();
+      if (entered === HOST_PIN) {
+        hostModeUnlocked = true;
+        hostPinInput.value = "";
+        hostStatusText.textContent = "Host Mode unlocked (PIN 1234). Note: static HTML PINs are convenience guards, not strong security.";
+        renderLeaderboard();
+      } else {
+        hostStatusText.textContent = "Incorrect Host PIN. Default PIN is 1234.";
+        renderLeaderboard();
       }
     }
 
@@ -2439,6 +2584,25 @@ Controls:
     }
 
     // Event wiring
+    hostModeToggleBtn.addEventListener("click", () => {
+      if (hostModeUnlocked) {
+        setHostModeLocked();
+      } else {
+        hostUnlockControls.classList.remove("hidden");
+        hostStatusText.classList.remove("hidden");
+        hostStatusText.textContent = "Enter Host PIN (default: 1234) to enable player removal. Basic convenience guard only.";
+        hostPinInput.focus();
+      }
+    });
+
+    unlockHostBtn.addEventListener("click", attemptUnlockHostMode);
+    hostPinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        attemptUnlockHostMode();
+      }
+    });
+
     saveNicknameBtn.addEventListener("click", () => applyNicknameChange(nicknameInput.value));
     nicknameInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
