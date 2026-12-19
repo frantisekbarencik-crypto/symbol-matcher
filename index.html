@@ -78,7 +78,7 @@
 
     .app-shell {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1220px;
       min-height: 100vh;
       padding: 16px 24px 28px;
       position: relative;
@@ -88,11 +88,16 @@
       display: none !important;
     }
 
-    button {
+    button,
+    input,
+    select {
       font-family: inherit;
-      cursor: pointer;
       border-radius: 6px;
       border: 1px solid var(--card-border);
+    }
+
+    button {
+      cursor: pointer;
       transition: transform 80ms ease, opacity 120ms ease;
     }
 
@@ -103,6 +108,14 @@
     button:disabled {
       opacity: 0.48;
       cursor: not-allowed;
+    }
+
+    input,
+    select {
+      background: var(--card-bg);
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 13px;
     }
 
     /* Glitch tear strips */
@@ -163,10 +176,36 @@
     /* Top Bar */
     .top-bar {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .player-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+
+    .player-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .top-controls {
+      display: flex;
       justify-content: flex-end;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 6px;
     }
 
     .small-btn {
@@ -189,16 +228,17 @@
     .game-layout {
       display: flex;
       gap: 18px;
-      align-items: stretch;
-      min-height: calc(100vh - 80px);
+      align-items: flex-start;
+      min-height: calc(100vh - 90px);
     }
 
     .left-dock {
-      width: 168px;
+      width: 172px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
+      align-self: stretch;
     }
 
     .inventory-stack {
@@ -232,6 +272,7 @@
 
     .center-play {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -262,12 +303,19 @@
       margin-top: 3px;
     }
 
+    .outcome-banner {
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 20px;
+      margin-top: 4px;
+    }
+
     .peek-banner {
       font-size: 14px;
       font-weight: 700;
       color: var(--peek-fg);
       min-height: 20px;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     /* Board */
@@ -297,7 +345,8 @@
       z-index: 1;
       display: flex;
       justify-content: center;
-      gap: 20px;
+      flex-wrap: wrap;
+      gap: 16px;
     }
 
     .reel-canvas {
@@ -313,7 +362,8 @@
     .peek-radios {
       display: flex;
       justify-content: center;
-      gap: 20px;
+      flex-wrap: wrap;
+      gap: 16px;
       margin-bottom: 10px;
       font-size: 14px;
       font-weight: 700;
@@ -378,6 +428,7 @@
     .unlock-row {
       display: flex;
       justify-content: center;
+      flex-wrap: wrap;
       gap: 16px;
       margin-top: 10px;
     }
@@ -403,7 +454,7 @@
 
     .win-box,
     .restart-box {
-      margin-top: 22px;
+      margin-top: 20px;
       display: flex;
       justify-content: center;
       gap: 14px;
@@ -424,6 +475,109 @@
       font-size: 13px;
       font-weight: 700;
       padding: 9px 16px;
+    }
+
+    /* Leaderboard Panel */
+    .leaderboard-panel {
+      width: 270px;
+      flex-shrink: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .lb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .lb-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .lb-sync-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--neutral-btn-bg);
+      color: var(--neutral-btn-fg);
+    }
+
+    .lb-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .lb-table th,
+    .lb-table td {
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--card-border);
+      text-align: left;
+    }
+
+    .lb-table th:nth-child(3),
+    .lb-table td:nth-child(3),
+    .lb-table th:nth-child(4),
+    .lb-table td:nth-child(4) {
+      text-align: right;
+      width: 44px;
+    }
+
+    .lb-table th:first-child,
+    .lb-table td:first-child {
+      width: 24px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .lb-row-active {
+      background: rgba(147, 197, 253, 0.24);
+      font-weight: 700;
+    }
+
+    html[data-theme="dark"] .lb-row-active {
+      background: rgba(59, 130, 246, 0.25);
+    }
+
+    .lb-win-val {
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    html[data-theme="dark"] .lb-win-val {
+      color: #4ade80;
+    }
+
+    .lb-loss-val {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    html[data-theme="dark"] .lb-loss-val {
+      color: #f87171;
+    }
+
+    .lb-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 14px 4px;
     }
 
     /* Shop Screen */
@@ -458,9 +612,33 @@
       padding: 7px 16px;
       color: #000000;
     }
+
+    @media (max-width: 980px) {
+      .game-layout {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .left-dock {
+        width: 100%;
+        max-width: 620px;
+        align-self: center;
+      }
+
+      .inventory-stack {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .leaderboard-panel {
+        width: 100%;
+        max-width: 620px;
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- Glitch strips used during theme transitions -->
   <div class="glitch-strip" id="glitch0"></div>
   <div class="glitch-strip" id="glitch1"></div>
   <div class="glitch-strip" id="glitch2"></div>
@@ -469,6 +647,15 @@
   <div class="app-shell">
     <!-- Pre-Game Rules Screen -->
     <section id="rulesScreen" class="rules-screen">
+      <div class="top-bar">
+        <div class="player-bar">
+          <span class="player-label">Welcome to Symbol Matcher</span>
+        </div>
+        <div class="top-controls">
+          <button class="small-btn" id="rulesFullscreenBtn" title="Toggle Fullscreen (F11)">Fullscreen (F11)</button>
+          <button class="small-btn" id="rulesThemeBtn">Theme: Light</button>
+        </div>
+      </div>
       <h1 class="rules-title">Symbol Matcher — Rules</h1>
       <div class="rules-box" id="rulesBox"></div>
       <div class="center-row">
@@ -479,9 +666,24 @@
     <!-- Active Game Screen -->
     <section id="gameScreen" class="hidden">
       <div class="top-bar">
-        <button class="small-btn" id="fullscreenBtn" title="Toggle Fullscreen (F11)">Fullscreen (F11)</button>
-        <button class="test-btn" id="testBonusBtn">+1000 Bonus</button>
-        <button class="small-btn" id="themeBtn">Theme: Light</button>
+        <div class="player-bar">
+          <span class="player-label">Player:</span>
+          <select id="playerSelect" title="Select saved nickname"></select>
+          <input
+            type="text"
+            id="nicknameInput"
+            maxlength="20"
+            placeholder="Nickname (no real names)"
+            aria-label="Nickname"
+          />
+          <button class="small-btn" id="saveNicknameBtn">Set Nickname</button>
+        </div>
+
+        <div class="top-controls">
+          <button class="small-btn" id="fullscreenBtn" title="Toggle Fullscreen (F11)">Fullscreen (F11)</button>
+          <button class="test-btn" id="testBonusBtn">+1000 Bonus</button>
+          <button class="small-btn" id="themeBtn">Theme: Light</button>
+        </div>
       </div>
 
       <div class="game-layout">
@@ -501,6 +703,7 @@
             <div class="bonus-text" id="bonusLabel">Bonus Points: 0</div>
             <div class="meta-text" id="goalLabel">Goal: 2,500 pts</div>
             <div class="meta-text" id="modeLabel">Mode: Slow</div>
+            <div class="outcome-banner" id="outcomeBanner"></div>
             <div class="peek-banner" id="peekBanner"></div>
           </div>
 
@@ -543,15 +746,41 @@
             <button class="restart-btn" id="restartPenaltyBtn">Restart (-100 Start)</button>
           </div>
         </main>
+
+        <aside class="leaderboard-panel" id="leaderboardPanel" aria-label="Wins and Losses Leaderboard">
+          <div class="lb-header">
+            <h2 class="lb-title">🏆 Leaderboard</h2>
+            <span class="lb-sync-badge" id="lbSyncBadge">Local</span>
+          </div>
+          <div class="lb-sub" id="lbSubText">
+            Tracks wins and losses automatically per nickname. Use a fun nickname rather than your real name.
+          </div>
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>W</th>
+                <th>L</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </aside>
       </div>
     </section>
 
     <!-- Bonus Shop Screen -->
     <section id="shopScreen" class="shop-screen hidden">
       <div class="top-bar">
-        <button class="small-btn" id="shopFullscreenBtn">Fullscreen (F11)</button>
-        <button class="test-btn" id="shopTestBonusBtn">+1000 Bonus</button>
-        <button class="small-btn" id="shopThemeBtn">Theme: Light</button>
+        <div class="player-bar">
+          <span class="player-label" id="shopPlayerLabel">Player: StarSeeker</span>
+        </div>
+        <div class="top-controls">
+          <button class="small-btn" id="shopFullscreenBtn">Fullscreen (F11)</button>
+          <button class="test-btn" id="shopTestBonusBtn">+1000 Bonus</button>
+          <button class="small-btn" id="shopThemeBtn">Theme: Light</button>
+        </div>
       </div>
 
       <h1 class="rules-title">Bonus Shop</h1>
@@ -587,7 +816,11 @@
     </section>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     const SYMBOLS = ["●", "■", "▲", "◆", "✚", "⬡", "★"];
     const BASE_WEIGHTS = [38, 20, 14, 10, 7, 7, 4];
     const RARE_BOOST_WEIGHTS = [8, 5, 5, 24, 19, 19, 20];
@@ -670,13 +903,22 @@
 
     const PURPLE_PALETTE = ["#a855f7", "#c084fc", "#d8b4fe", "#9333ea", "#e9d5ff"];
     const RED_PALETTE = ["#ef4444", "#f87171", "#dc2626", "#fca5a5", "#f43f5e"];
-    const STORAGE_KEY = "symbol_matcher_bonus_points_v1";
+
+    const BONUS_STORAGE_KEY = "symbol_matcher_bonus_points_v1";
+    const LEADERBOARD_STORAGE_KEY = "symbol_matcher_leaderboard_v1";
+    const ACTIVE_NICKNAME_KEY = "symbol_matcher_active_nickname_v1";
+    const NICKNAME_PRESETS = ["StarSeeker", "PixelFox", "NovaAce", "CometDash", "Orbitkid", "EchoByte"];
 
     const RULES_TEXT = `HOW TO PLAY & HOW POINTS WORK
 
 Goal:
 • Reach 2,500 Points to WIN (or 5,000 Points if you use any inventory item during the round). If your Points drop below 0, you FAIL.
 • Starting Points: 500 (or 400 if you chose -100 Start after failing).
+
+Leaderboard & Nicknames:
+• Choose or type a fun non-PII nickname (avoid real names or personal details).
+• Every completed round automatically records +1 Win (W) or +1 Loss (L) for your active nickname.
+• Syncs automatically when Firebase is configured, and falls back to local browser storage otherwise.
 
 Shape Rarity & Colors:
 • ● Circle (38% - Gray) | ■ Square (20% - Blue) | ▲ Triangle (14% - Purple)
@@ -698,9 +940,27 @@ Bonus Shop & Inventory:
 Controls:
 • Press F11 to toggle Fullscreen (Esc to exit Fullscreen).`;
 
+    function sanitizeNickname(raw) {
+      const cleaned = String(raw || "")
+        .replace(/[^\w\s-]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 20);
+      return cleaned || NICKNAME_PRESETS[0];
+    }
+
+    function nicknameToDocId(nickname) {
+      const slug = sanitizeNickname(nickname)
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, "_")
+        .replace(/_+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      return slug || "player";
+    }
+
     function loadBonusPoints() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(BONUS_STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : null;
         return typeof parsed?.bonus_points === "number" ? Math.trunc(parsed.bonus_points) : 0;
       } catch {
@@ -710,10 +970,84 @@ Controls:
 
     function saveBonusPoints(val) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ bonus_points: Math.trunc(val) }));
+        localStorage.setItem(BONUS_STORAGE_KEY, JSON.stringify({ bonus_points: Math.trunc(val) }));
       } catch {}
     }
 
+    function loadLocalLeaderboard() {
+      try {
+        const raw = localStorage.getItem(LEADERBOARD_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (!parsed || typeof parsed !== "object") return {};
+        const clean = {};
+        for (const [key, entry] of Object.entries(parsed)) {
+          if (entry && typeof entry === "object") {
+            const name = sanitizeNickname(entry.nickname || key);
+            clean[nicknameToDocId(name)] = {
+              nickname: name,
+              wins: Math.max(0, Math.trunc(Number(entry.wins) || 0)),
+              losses: Math.max(0, Math.trunc(Number(entry.losses) || 0)),
+            };
+          }
+        }
+        return clean;
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLocalLeaderboard(recordsMap) {
+      try {
+        localStorage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(recordsMap));
+      } catch {}
+    }
+
+    function loadSavedNickname() {
+      try {
+        const stored = localStorage.getItem(ACTIVE_NICKNAME_KEY);
+        if (stored) return sanitizeNickname(stored);
+      } catch {}
+      return NICKNAME_PRESETS[Math.floor(Math.random() * NICKNAME_PRESETS.length)];
+    }
+
+    function saveActiveNickname(nick) {
+      try {
+        localStorage.setItem(ACTIVE_NICKNAME_KEY, sanitizeNickname(nick));
+      } catch {}
+    }
+
+    // Leaderboard state (shared via Firebase when configured, localStorage fallback otherwise)
+    let activeNickname = loadSavedNickname();
+    let localLeaderboard = loadLocalLeaderboard();
+    let remoteLeaderboard = {};
+    let cloudEnabled = false;
+    let cloudReady = false;
+    let db = null;
+    let auth = null;
+    let appId = "default-app-id";
+    let currentUser = null;
+
+    function getCombinedLeaderboardMap() {
+      const merged = { ...localLeaderboard };
+      for (const [id, entry] of Object.entries(remoteLeaderboard)) {
+        merged[id] = entry;
+      }
+      return merged;
+    }
+
+    function ensurePlayerInLocalMap(nick) {
+      const safeName = sanitizeNickname(nick);
+      const docId = nicknameToDocId(safeName);
+      if (!localLeaderboard[docId]) {
+        localLeaderboard[docId] = { nickname: safeName, wins: 0, losses: 0 };
+        saveLocalLeaderboard(localLeaderboard);
+      }
+      return docId;
+    }
+
+    ensurePlayerInLocalMap(activeNickname);
+
+    // Game state
     let startPointsPenalty = 0;
     let points = START_POINTS;
     let bonusPoints = loadBonusPoints();
@@ -777,11 +1111,20 @@ Controls:
     const rulesBox = document.getElementById("rulesBox");
     rulesBox.textContent = RULES_TEXT;
 
+    const playerSelect = document.getElementById("playerSelect");
+    const nicknameInput = document.getElementById("nicknameInput");
+    const saveNicknameBtn = document.getElementById("saveNicknameBtn");
+    const shopPlayerLabel = document.getElementById("shopPlayerLabel");
+    const leaderboardBody = document.getElementById("leaderboardBody");
+    const lbSyncBadge = document.getElementById("lbSyncBadge");
+    const lbSubText = document.getElementById("lbSubText");
+
     const pointsLabel = document.getElementById("pointsLabel");
     const bonusLabel = document.getElementById("bonusLabel");
     const shopBonusLabel = document.getElementById("shopBonusLabel");
     const goalLabel = document.getElementById("goalLabel");
     const modeLabel = document.getElementById("modeLabel");
+    const outcomeBanner = document.getElementById("outcomeBanner");
     const peekBanner = document.getElementById("peekBanner");
     const boardCard = document.getElementById("boardCard");
     const fxCanvas = document.getElementById("fxCanvas");
@@ -824,6 +1167,192 @@ Controls:
       c.addEventListener("click", () => toggleSymbol(sym));
       symRow.appendChild(c);
       symCanvases[sym] = c;
+    }
+
+    function renderPlayerSelector() {
+      const map = getCombinedLeaderboardMap();
+      const namesSet = new Set([...NICKNAME_PRESETS, activeNickname]);
+      for (const entry of Object.values(map)) {
+        if (entry?.nickname) namesSet.add(entry.nickname);
+      }
+      const sortedNames = Array.from(namesSet).sort((a, b) => a.localeCompare(b));
+
+      playerSelect.innerHTML = "";
+      for (const name of sortedNames) {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        if (name === activeNickname) opt.selected = true;
+        playerSelect.appendChild(opt);
+      }
+      if (!nicknameInput.matches(":focus")) {
+        nicknameInput.value = activeNickname;
+      }
+      shopPlayerLabel.textContent = `Player: ${activeNickname}`;
+    }
+
+    function renderLeaderboard() {
+      renderPlayerSelector();
+      const map = getCombinedLeaderboardMap();
+      const rows = Object.entries(map)
+        .map(([id, entry]) => ({
+          id,
+          nickname: sanitizeNickname(entry.nickname || id),
+          wins: Math.max(0, Math.trunc(Number(entry.wins) || 0)),
+          losses: Math.max(0, Math.trunc(Number(entry.losses) || 0)),
+        }))
+        .sort((a, b) => {
+          if (b.wins !== a.wins) return b.wins - a.wins;
+          if (a.losses !== b.losses) return a.losses - b.losses;
+          return a.nickname.localeCompare(b.nickname);
+        });
+
+      const activeId = nicknameToDocId(activeNickname);
+      leaderboardBody.innerHTML = "";
+
+      if (rows.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 4;
+        td.className = "lb-empty";
+        td.textContent = "No wins or losses recorded yet.";
+        tr.appendChild(td);
+        leaderboardBody.appendChild(tr);
+        return;
+      }
+
+      rows.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        if (row.id === activeId) tr.className = "lb-row-active";
+
+        const rankTd = document.createElement("td");
+        rankTd.textContent = String(idx + 1);
+
+        const nameTd = document.createElement("td");
+        nameTd.textContent = row.nickname;
+
+        const winsTd = document.createElement("td");
+        winsTd.className = "lb-win-val";
+        winsTd.textContent = String(row.wins);
+
+        const lossesTd = document.createElement("td");
+        lossesTd.className = "lb-loss-val";
+        lossesTd.textContent = String(row.losses);
+
+        tr.append(rankTd, nameTd, winsTd, lossesTd);
+        leaderboardBody.appendChild(tr);
+      });
+
+      if (cloudEnabled && cloudReady) {
+        lbSyncBadge.textContent = "Shared Sync";
+        lbSubText.textContent = `Active: ${activeNickname} • Synced with shared leaderboard.`;
+      } else {
+        lbSyncBadge.textContent = "Local Save";
+        lbSubText.textContent = `Active: ${activeNickname} • Saved locally in this browser.`;
+      }
+    }
+
+    async function recordRoundOutcome(won) {
+      const safeName = sanitizeNickname(activeNickname);
+      const docId = nicknameToDocId(safeName);
+      const combined = getCombinedLeaderboardMap();
+      const existing = combined[docId] || { nickname: safeName, wins: 0, losses: 0 };
+
+      const updated = {
+        nickname: safeName,
+        wins: existing.wins + (won ? 1 : 0),
+        losses: existing.losses + (won ? 0 : 1),
+      };
+
+      localLeaderboard[docId] = updated;
+      saveLocalLeaderboard(localLeaderboard);
+      if (cloudEnabled) {
+        remoteLeaderboard[docId] = updated;
+      }
+      renderLeaderboard();
+
+      if (cloudEnabled && cloudReady && db && currentUser) {
+        try {
+          const ref = doc(db, "artifacts", appId, "public", "data", "leaderboard", docId);
+          await setDoc(ref, {
+            nickname: updated.nickname,
+            wins: updated.wins,
+            losses: updated.losses,
+            updatedAt: Date.now(),
+          });
+        } catch (err) {
+          console.warn("Leaderboard sync fallback to local:", err);
+        }
+      }
+    }
+
+    async function initSharedLeaderboard() {
+      try {
+        if (typeof __firebase_config === "undefined" || !__firebase_config) {
+          renderLeaderboard();
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        if (!firebaseConfig || !firebaseConfig.apiKey) {
+          renderLeaderboard();
+          return;
+        }
+
+        cloudEnabled = true;
+        appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "symbol-matcher";
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          renderLeaderboard();
+          return;
+        }
+
+        cloudReady = true;
+        const colRef = collection(db, "artifacts", appId, "public", "data", "leaderboard");
+        onSnapshot(
+          colRef,
+          (snapshot) => {
+            const nextRemote = {};
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data() || {};
+              const name = sanitizeNickname(data.nickname || docSnap.id);
+              nextRemote[docSnap.id] = {
+                nickname: name,
+                wins: Math.max(0, Math.trunc(Number(data.wins) || 0)),
+                losses: Math.max(0, Math.trunc(Number(data.losses) || 0)),
+              };
+            });
+            remoteLeaderboard = nextRemote;
+            renderLeaderboard();
+          },
+          (err) => {
+            console.warn("Leaderboard listener error:", err);
+            cloudReady = false;
+            renderLeaderboard();
+          }
+        );
+      } catch (err) {
+        console.warn("Firebase unavailable, using local leaderboard:", err);
+        cloudEnabled = false;
+        cloudReady = false;
+        renderLeaderboard();
+      }
+    }
+
+    function applyNicknameChange(nextRaw) {
+      activeNickname = sanitizeNickname(nextRaw);
+      saveActiveNickname(activeNickname);
+      ensurePlayerInLocalMap(activeNickname);
+      nicknameInput.value = activeNickname;
+      renderLeaderboard();
     }
 
     function getSymbolColor(sym, forDark = darkMode) {
@@ -1337,6 +1866,7 @@ Controls:
     function toggleDarkMode() {
       darkMode = !darkMode;
       const label = darkMode ? "Theme: Dark" : "Theme: Light";
+      document.getElementById("rulesThemeBtn").textContent = label;
       document.getElementById("themeBtn").textContent = label;
       document.getElementById("shopThemeBtn").textContent = label;
       applyTheme(true);
@@ -1504,6 +2034,10 @@ Controls:
       comboBtn.disabled = !(active && !comboBlocked);
       speedBtn.disabled = !(active && !instantActiveRound);
 
+      playerSelect.disabled = isRolling;
+      nicknameInput.disabled = isRolling;
+      saveNicknameBtn.disabled = isRolling;
+
       document.querySelectorAll('#peekRadios input[type="radio"]').forEach((r) => {
         r.disabled = !(active && !pickBlocked);
       });
@@ -1626,13 +2160,18 @@ Controls:
       if (won) {
         startPointsPenalty = 0;
         bonusPoints += roundMoveBonus + WIN_BONUS_POINTS;
+        outcomeBanner.style.color = darkMode ? "#4ade80" : "#15803d";
+        outcomeBanner.textContent = `Round Won! +1 Win recorded for ${activeNickname} (+${WIN_BONUS_POINTS} Bonus).`;
       } else {
         const kept = roundMoveBonus > 0 ? Math.ceil(roundMoveBonus * 0.25) : 0;
         bonusPoints -= (roundMoveBonus - kept);
+        outcomeBanner.style.color = darkMode ? "#f87171" : "#dc2626";
+        outcomeBanner.textContent = `Round Lost! +1 Loss recorded for ${activeNickname}.`;
       }
       roundMoveBonus = 0;
       saveBonusPoints(bonusPoints);
       syncShopDisplay();
+      recordRoundOutcome(won);
     }
 
     function checkEndState(winSym = null, slots = null, isFour = false) {
@@ -1888,6 +2427,7 @@ Controls:
       isRolling = false; gameOver = false; roundFailed = false; roundWon = false;
       lastWinSymbol = null; highlightedWinSlots = new Set();
       stagedRollPicks = null; revealedPeekSlots = {}; recentActionPresses = [];
+      outcomeBanner.textContent = "";
       pickCount = 1;
       document.querySelector('#peekRadios input[value="1"]').checked = true;
       currentDisplayed = Array(COUNT).fill("·");
@@ -1899,12 +2439,22 @@ Controls:
     }
 
     // Event wiring
+    saveNicknameBtn.addEventListener("click", () => applyNicknameChange(nicknameInput.value));
+    nicknameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyNicknameChange(nicknameInput.value);
+      }
+    });
+    playerSelect.addEventListener("change", () => applyNicknameChange(playerSelect.value));
+
     document.getElementById("startGameBtn").addEventListener("click", () => {
       gameStarted = true;
       rulesScreen.classList.add("hidden");
       shopScreen.classList.add("hidden");
       gameScreen.classList.remove("hidden");
       resetRound(START_POINTS - startPointsPenalty, false);
+      renderLeaderboard();
     });
 
     document.querySelectorAll('#peekRadios input[type="radio"]').forEach((r) => {
@@ -2013,10 +2563,10 @@ Controls:
 
     const grantTest = () => { bonusPoints += TEST_BONUS_GRANT; saveBonusPoints(bonusPoints); syncShopDisplay(); syncButtonStates(); };
     document.getElementById("testBonusBtn").addEventListener("click", grantTest);
-    document.getElementById("shopTestBonusBtn").addEventListener("click", grantTest);
-
+    document.getElementById("rulesThemeBtn").addEventListener("click", toggleDarkMode);
     document.getElementById("themeBtn").addEventListener("click", toggleDarkMode);
     document.getElementById("shopThemeBtn").addEventListener("click", toggleDarkMode);
+    document.getElementById("rulesFullscreenBtn").addEventListener("click", toggleFullscreen);
     document.getElementById("fullscreenBtn").addEventListener("click", toggleFullscreen);
     document.getElementById("shopFullscreenBtn").addEventListener("click", toggleFullscreen);
 
@@ -2024,6 +2574,8 @@ Controls:
     syncActionLabels();
     syncButtonStates();
     applyTheme(false);
+    renderLeaderboard();
+    initSharedLeaderboard();
   </script>
 </body>
 </html>
