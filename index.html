@@ -726,7 +726,6 @@
 
         <div class="top-controls">
           <button class="small-btn" id="fullscreenBtn" title="Toggle Fullscreen (F11)">Fullscreen (F11)</button>
-          <button class="test-btn" id="testBonusBtn">+1000 Bonus</button>
           <button class="small-btn" id="themeBtn">Theme: Light</button>
         </div>
       </div>
@@ -841,7 +840,6 @@
         </div>
         <div class="top-controls">
           <button class="small-btn" id="shopFullscreenBtn">Fullscreen (F11)</button>
-          <button class="test-btn" id="shopTestBonusBtn">+1000 Bonus</button>
           <button class="small-btn" id="shopThemeBtn">Theme: Light</button>
         </div>
       </div>
@@ -928,7 +926,6 @@
     const SHOP_DOUBLE_BONUS_COST = 500;
     const SHOP_EXTRA_AMOUNT = 50;
     const REVIVE_RESCUE_POINTS = 350;
-    const TEST_BONUS_GRANT = 1000;
 
     const SPAM_PENALTY = 500;
     const SPAM_WINDOW_MS = 900;
@@ -1012,10 +1009,10 @@ Roll Modes & Locks:
 • Anti-Spam: Rapidly pressing action buttons triggers a -500 Point spam penalty.
 
 Bonus Shop & Inventory:
+• Bonus Shop & Inventory:
 • Gray = 0 in inventory | Orange = 1+ ready | Purple = used this round.
 • You can use ONE item type per round (multiple charges allowed), raising the goal to 5,000 pts. Unused items carry over on a WIN.
-• ⚡ Instant (120 Bonus) | 👁 Peek (300 Bonus) | 🔮 Rare (600 Bonus) | ➕50 (650 Bonus)
-• "+1000 Bonus" grants 1,000 Bonus Points for testing.
+• ⚡ Instant (300 Bonus) | 👁 Peek (150 Bonus) | 🔮 Rare (450 Bonus) | ➕50 (500 Bonus) | ♻ Revive (250 Bonus) | ✨ 2x Bonus (500 Bonus)
 
 Controls:
 • Press F11 to toggle Fullscreen (Esc to exit Fullscreen).`;
@@ -2859,8 +2856,6 @@ Controls:
       bonusPoints -= SHOP_DOUBLE_BONUS_COST; doubleBonusInv += 1; saveBonusPoints(bonusPoints); syncShopDisplay();
     });
 
-    const grantTest = () => { bonusPoints += TEST_BONUS_GRANT; saveBonusPoints(bonusPoints); syncShopDisplay(); syncButtonStates(); };
-    document.getElementById("testBonusBtn").addEventListener("click", grantTest);
     document.getElementById("rulesThemeBtn").addEventListener("click", toggleDarkMode);
     document.getElementById("themeBtn").addEventListener("click", toggleDarkMode);
     document.getElementById("shopThemeBtn").addEventListener("click", toggleDarkMode);
