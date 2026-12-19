@@ -947,7 +947,7 @@
       "★": 2000,
     };
 
-    const MAX_SPINS = 20;
+    const MAX_SPINS = 24;
     const SPIN_UNLOCK_COST = 200;
     const MAX_PICKS = 24;
     const PICK_UNLOCK_COST = 350;
@@ -2120,8 +2120,10 @@ Controls:
       const pCd = getCooldownSec("pick");
       const cCd = getCooldownSec("combo");
       const activeCount = selectedSymbols.length;
-      const pickTag = activeCount > 0 ? `${picksLeft} | -${activeCount}` : `${picksLeft}`;
-      const comboTag = activeCount > 0 ? `${comboLeft} | -${activeCount}` : `${comboLeft}`;
+      const effectivePickCount = Math.min(activeCount, picksLeft);
+      const effectiveComboCount = Math.min(activeCount, comboLeft);
+      const pickTag = activeCount > 0 ? `${picksLeft} | -${effectivePickCount}` : `${picksLeft}`;
+      const comboTag = activeCount > 0 ? `${comboLeft} | -${effectiveComboCount}` : `${comboLeft}`;
       spinBtn.textContent = sCd > 0 ? `Spin (${sCd}s)` : `Spin (${spinsLeft})`;
       pickBtn.textContent = pCd > 0 ? `Lock In Pick (${pCd}s)` : `Lock In Pick (${pickTag})`;
       comboBtn.textContent = cCd > 0 ? `Pick & Spin (${cCd}s)` : `Pick & Spin (${comboTag})`;
@@ -2211,8 +2213,8 @@ Controls:
       const hasValidSelection = neededPicks >= 1 && neededPicks <= MAX_SELECTED_SYMBOLS;
       const spinBlocked = spinLocked || spinsLeft <= 0 || getCooldownSec("spin") > 0;
       const pickBlocked = pickLocked || picksLeft <= 0 || getCooldownSec("pick") > 0;
-      const canAffordPickCount = hasValidSelection && picksLeft >= neededPicks;
-      const canAffordComboCount = hasValidSelection && comboLeft >= neededPicks;
+      const canAffordPickCount = hasValidSelection && picksLeft >= 1;
+      const canAffordComboCount = hasValidSelection && comboLeft >= 1;
       const comboBlocked = spinBlocked || pickBlocked || !canAffordComboCount || getCooldownSec("combo") > 0;
 
       spinBtn.disabled = !(active && !spinBlocked);
@@ -2584,12 +2586,13 @@ Controls:
 
     function doPick() {
       const { picksLeft } = getRemainingCounts();
-      const count = selectedSymbols.length;
-      if (!gameStarted || isRolling || gameOver || pickLocked || count < 1 || count > MAX_SELECTED_SYMBOLS || picksLeft < count || getCooldownSec("pick") > 0) return;
+      const rawCount = selectedSymbols.length;
+      const count = Math.min(rawCount, picksLeft);
+      if (!gameStarted || isRolling || gameOver || pickLocked || count < 1 || count > MAX_SELECTED_SYMBOLS || getCooldownSec("pick") > 0) return;
       if (registerSpam()) return;
       recordStreak("pick");
       preLossPoints = Math.max(0, points);
-      const chosen = [...selectedSymbols];
+      const chosen = selectedSymbols.slice(0, count);
       isRolling = true;
       points -= PEEK_COSTS[count];
       picksUsed += count;
@@ -2622,17 +2625,18 @@ Controls:
 
     function doCombo() {
       const { comboLeft } = getRemainingCounts();
-      const count = selectedSymbols.length;
-      if (!gameStarted || isRolling || gameOver || spinLocked || pickLocked || count < 1 || count > MAX_SELECTED_SYMBOLS || comboLeft < count || getCooldownSec("spin") > 0 || getCooldownSec("combo") > 0) return;
+      const rawCount = selectedSymbols.length;
+      const count = Math.min(rawCount, comboLeft);
+      if (!gameStarted || isRolling || gameOver || spinLocked || pickLocked || count < 1 || count > MAX_SELECTED_SYMBOLS || getCooldownSec("spin") > 0 || getCooldownSec("combo") > 0) return;
       if (registerSpam()) return;
       recordStreak("combo");
       preLossPoints = Math.max(0, points);
-      const chosen = [...selectedSymbols];
+      const chosen = selectedSymbols.slice(0, count);
       isRolling = true;
-      points -= (COMBO_PEEK_COSTS[count] + SPIN_COST);
+      points -= (COMBO_PEEK_COSTS[count] + SPIN_COST * count);
       picksUsed += count;
-      spinsUsed += 1;
-      grantRoundBonus(1 + count, `${count}-symbol combo`);
+      spinsUsed += count;
+      grantRoundBonus(count * 2, `${count}-symbol combo`);
       syncActionLabels();
       syncButtonStates();
 
