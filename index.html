@@ -859,7 +859,7 @@
 
       <div class="shop-card">
         <h2 class="shop-card-title">Revive — Rescue Run &amp; Refill Actions (Inventory Item)</h2>
-        <p class="shop-card-desc">Adds 1 Revive to your inventory. Use it when out of spins/locks or after a failed round to rescue your run with +350 pts and fresh spins/locks.</p>
+        <p class="shop-card-desc">Adds 1 Revive to your inventory. Use it when out of spins/locks or after a failed round to rescue your run with 1,500+ pts and fresh spins/locks.</p>
         <button class="shop-buy-btn" style="background:#dcfce7;" id="shopReviveBtn">Buy +1 Revive (250 Bonus)</button>
       </div>
 
@@ -911,7 +911,7 @@
     const SHOP_REVIVE_COST = 250;
     const SHOP_DOUBLE_BONUS_COST = 500;
     const SHOP_EXTRA_AMOUNT = 50;
-    const REVIVE_RESCUE_POINTS = 350;
+    const REVIVE_RESCUE_POINTS = 1500;
 
     const SPAM_PENALTY = 500;
     const SPAM_WINDOW_MS = 900;
@@ -949,7 +949,7 @@
 
     const MAX_SPINS = 20;
     const SPIN_UNLOCK_COST = 200;
-    const MAX_PICKS = 15;
+    const MAX_PICKS = 24;
     const PICK_UNLOCK_COST = 350;
 
     const ROLL_DURATION_MS = 5000;
@@ -1114,6 +1114,7 @@ Controls:
     // Game state
     let startPointsPenalty = 0;
     let points = START_POINTS;
+    let preLossPoints = START_POINTS;
     let bonusPoints = loadBonusPoints();
     let selectedSymbols = [];
 
@@ -2387,10 +2388,12 @@ Controls:
       actionCooldownEnds.spin = 0;
       actionCooldownEnds.pick = 0;
       actionCooldownEnds.combo = 0;
-      points = Math.max(points + REVIVE_RESCUE_POINTS, REVIVE_RESCUE_POINTS);
+      const restoredBase = points < 0 ? preLossPoints : points;
+      points = Math.max(restoredBase, REVIVE_RESCUE_POINTS);
+      preLossPoints = points;
       boardCard.style.borderColor = darkMode ? "#34d399" : "#10b981";
       outcomeBanner.style.color = darkMode ? "#4ade80" : "#15803d";
-      outcomeBanner.textContent = `♻ Revived! Points set to ${points} and spins/locks refreshed (Goal: ${getActiveWinTarget().toLocaleString()} pts).`;
+      outcomeBanner.textContent = `♻ Revived! Points set to ${points.toLocaleString()} and spins/locks refreshed (Goal: ${getActiveWinTarget().toLocaleString()} pts).`;
       syncActionLabels();
       syncButtonStates();
       syncModeLabels();
@@ -2528,6 +2531,7 @@ Controls:
       if (!gameStarted || isRolling || gameOver || spinLocked || spinsLeft <= 0 || getCooldownSec("spin") > 0) return;
       if (registerSpam()) return;
       recordStreak("spin");
+      preLossPoints = Math.max(0, points);
       isRolling = true;
       points -= SPIN_COST;
       spinsUsed += 1;
@@ -2585,6 +2589,7 @@ Controls:
       if (!gameStarted || isRolling || gameOver || pickLocked || count < 1 || count > MAX_SELECTED_SYMBOLS || picksLeft < count || getCooldownSec("pick") > 0) return;
       if (registerSpam()) return;
       recordStreak("pick");
+      preLossPoints = Math.max(0, points);
       const chosen = [...selectedSymbols];
       isRolling = true;
       points -= PEEK_COSTS[count];
@@ -2622,6 +2627,7 @@ Controls:
       if (!gameStarted || isRolling || gameOver || spinLocked || pickLocked || count < 1 || count > MAX_SELECTED_SYMBOLS || comboLeft < count || getCooldownSec("spin") > 0 || getCooldownSec("combo") > 0) return;
       if (registerSpam()) return;
       recordStreak("combo");
+      preLossPoints = Math.max(0, points);
       const chosen = [...selectedSymbols];
       isRolling = true;
       points -= (COMBO_PEEK_COSTS[count] + SPIN_COST);
@@ -2673,6 +2679,7 @@ Controls:
       stopRollFireworks();
       resetCommonCycle();
       points = startPts;
+      preLossPoints = startPts;
       selectedSymbols = [];
       spinsUsed = 0; picksUsed = 0; roundExtraSpins = 0; roundExtraPicks = 0; roundMoveBonus = 0;
       spinLocked = false; pickLocked = false;
