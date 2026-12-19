@@ -359,21 +359,12 @@
     }
 
     /* Pick Panel */
-    .peek-radios {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 10px;
-      font-size: 14px;
+    .pick-hint {
+      text-align: center;
+      font-size: 13px;
       font-weight: 700;
-    }
-
-    .peek-radios label {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
+      color: var(--muted);
+      margin-bottom: 8px;
     }
 
     .sym-row {
@@ -477,14 +468,13 @@
       padding: 9px 16px;
     }
 
-    /* Leaderboard Panel */
-    .leaderboard-panel {
-      width: 270px;
-      flex-shrink: 0;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 14px;
+    .revive-restart-btn {
+      background: #bbf7d0;
+      color: #052e16;
+      border-color: #16a34a;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 16px;
     }
 
     .lb-header {
@@ -759,12 +749,7 @@
           </div>
 
           <div id="pickPanel">
-            <div class="peek-radios" id="peekRadios">
-              <label><input type="radio" name="pickCount" value="1" checked /> 1 Peek</label>
-              <label><input type="radio" name="pickCount" value="2" /> 2 Peeks</label>
-              <label><input type="radio" name="pickCount" value="3" /> 3 Peeks</label>
-              <label><input type="radio" name="pickCount" value="4" /> 4 Peeks</label>
-            </div>
+            <div class="pick-hint" id="pickHint">Select 1 to 4 symbols to pick (0/4 selected)</div>
             <div class="sym-row" id="symRow"></div>
           </div>
 
@@ -790,6 +775,7 @@
           <div class="restart-box hidden" id="restartBox">
             <button class="restart-btn" id="restartBonusBtn">Restart (-2 Bonus)</button>
             <button class="restart-btn" id="restartPenaltyBtn">Restart (-100 Start)</button>
+            <button class="revive-restart-btn hidden" id="restartReviveBtn">♻ Revive (x0)</button>
           </div>
         </main>
 
@@ -936,6 +922,7 @@
 
     const PICK_PENALTY = 300;
     const COMBO_PICK_PENALTY = 450;
+    const MAX_SELECTED_SYMBOLS = 4;
 
     const PEEK_COSTS = { 1: 25, 2: 75, 3: 140, 4: 225 };
     const COMBO_PEEK_COSTS = { 1: 10, 2: 25, 3: 50, 4: 85 };
@@ -1128,7 +1115,6 @@ Controls:
     let startPointsPenalty = 0;
     let points = START_POINTS;
     let bonusPoints = loadBonusPoints();
-    let pickCount = 1;
     let selectedSymbols = [];
 
     let spinsUsed = 0;
@@ -1215,6 +1201,7 @@ Controls:
     const fxCanvas = document.getElementById("fxCanvas");
     const fxCtx = fxCanvas.getContext("2d");
     const reelsRow = document.getElementById("reelsRow");
+    const pickHint = document.getElementById("pickHint");
     const symRow = document.getElementById("symRow");
 
     const spinBtn = document.getElementById("spinBtn");
@@ -1226,6 +1213,7 @@ Controls:
     const newGameBtn = document.getElementById("newGameBtn");
     const restartBonusBtn = document.getElementById("restartBonusBtn");
     const restartPenaltyBtn = document.getElementById("restartPenaltyBtn");
+    const restartReviveBtn = document.getElementById("restartReviveBtn");
 
     const invInstantBtn = document.getElementById("invInstantBtn");
     const invPeekBtn = document.getElementById("invPeekBtn");
@@ -1742,8 +1730,16 @@ Controls:
     }
 
     function refreshSymButtons(forDark = darkMode) {
-      while (selectedSymbols.length > pickCount) selectedSymbols.pop();
+      while (selectedSymbols.length > MAX_SELECTED_SYMBOLS) selectedSymbols.pop();
       for (const s of SYMBOLS) redrawSymButton(s, forDark);
+      const count = selectedSymbols.length;
+      if (pickHint) {
+        pickHint.textContent = count > 0
+          ? `Selected ${count}/${MAX_SELECTED_SYMBOLS} symbols — uses ${count} pick${count === 1 ? "" : "s"} (${PEEK_COSTS[count]} pts)`
+          : `Click up to ${MAX_SELECTED_SYMBOLS} symbols to pick (0/${MAX_SELECTED_SYMBOLS} selected)`;
+      }
+      if (typeof syncActionLabels === "function") syncActionLabels();
+      if (typeof syncButtonStates === "function") syncButtonStates();
     }
 
     function toggleSymbol(sym) {
@@ -1752,7 +1748,7 @@ Controls:
       if (idx >= 0) {
         selectedSymbols.splice(idx, 1);
       } else {
-        if (selectedSymbols.length >= pickCount) selectedSymbols.shift();
+        if (selectedSymbols.length >= MAX_SELECTED_SYMBOLS) selectedSymbols.shift();
         selectedSymbols.push(sym);
       }
       refreshSymButtons();
@@ -2123,9 +2119,12 @@ Controls:
       const sCd = getCooldownSec("spin");
       const pCd = getCooldownSec("pick");
       const cCd = getCooldownSec("combo");
+      const activeCount = selectedSymbols.length;
+      const pickTag = activeCount > 0 ? `${picksLeft} | -${activeCount}` : `${picksLeft}`;
+      const comboTag = activeCount > 0 ? `${comboLeft} | -${activeCount}` : `${comboLeft}`;
       spinBtn.textContent = sCd > 0 ? `Spin (${sCd}s)` : `Spin (${spinsLeft})`;
-      pickBtn.textContent = pCd > 0 ? `Lock In Pick (${pCd}s)` : `Lock In Pick (${picksLeft})`;
-      comboBtn.textContent = cCd > 0 ? `Pick & Spin (${cCd}s)` : `Pick & Spin (${comboLeft})`;
+      pickBtn.textContent = pCd > 0 ? `Lock In Pick (${pCd}s)` : `Lock In Pick (${pickTag})`;
+      comboBtn.textContent = cCd > 0 ? `Pick & Spin (${cCd}s)` : `Pick & Spin (${comboTag})`;
 
       spinBtn.classList.toggle("compact", spinsLeft <= 0);
       pickBtn.classList.toggle("compact", picksLeft <= 0);
@@ -2208,12 +2207,16 @@ Controls:
     function syncButtonStates() {
       const { spinsLeft, picksLeft, comboLeft } = getRemainingCounts();
       const active = gameStarted && !isRolling && !gameOver;
+      const neededPicks = selectedSymbols.length;
+      const hasValidSelection = neededPicks >= 1 && neededPicks <= MAX_SELECTED_SYMBOLS;
       const spinBlocked = spinLocked || spinsLeft <= 0 || getCooldownSec("spin") > 0;
       const pickBlocked = pickLocked || picksLeft <= 0 || getCooldownSec("pick") > 0;
-      const comboBlocked = spinBlocked || pickBlocked || comboLeft <= 0 || getCooldownSec("combo") > 0;
+      const canAffordPickCount = hasValidSelection && picksLeft >= neededPicks;
+      const canAffordComboCount = hasValidSelection && comboLeft >= neededPicks;
+      const comboBlocked = spinBlocked || pickBlocked || !canAffordComboCount || getCooldownSec("combo") > 0;
 
       spinBtn.disabled = !(active && !spinBlocked);
-      pickBtn.disabled = !(active && !pickBlocked);
+      pickBtn.disabled = !(active && !pickBlocked && canAffordPickCount);
       comboBtn.disabled = !(active && !comboBlocked);
       speedBtn.disabled = !(active && !instantActiveRound);
 
@@ -2221,15 +2224,16 @@ Controls:
       nicknameInput.disabled = isRolling;
       saveNicknameBtn.disabled = isRolling;
 
-      document.querySelectorAll('#peekRadios input[type="radio"]').forEach((r) => {
-        r.disabled = !(active && !pickBlocked);
-      });
-
       unlockSpinBtn.disabled = !(active && (spinLocked || spinsLeft <= 0) && points >= SPIN_UNLOCK_COST);
       unlockPickBtn.disabled = !(active && (pickLocked || picksLeft <= 0) && points >= PICK_UNLOCK_COST);
       newGameBtn.disabled = !(gameStarted && !isRolling && roundWon);
       restartBonusBtn.disabled = !(gameStarted && !isRolling && roundFailed && bonusPoints >= BONUS_RESTART_COST);
       restartPenaltyBtn.disabled = !(gameStarted && !isRolling && roundFailed);
+
+      const canReviveOnLoss = roundFailed && reviveInv > 0 && (roundCommittedItem === null || roundCommittedItem === "revive");
+      restartReviveBtn.classList.toggle("hidden", !canReviveOnLoss);
+      restartReviveBtn.disabled = !(gameStarted && !isRolling && canReviveOnLoss);
+      restartReviveBtn.textContent = `♻ Revive (x${reviveInv})`;
 
       document.getElementById("leftDock").classList.toggle("hidden", !gameStarted || gameOver);
       document.getElementById("pickPanel").classList.toggle("hidden", !gameStarted || gameOver);
@@ -2577,15 +2581,15 @@ Controls:
 
     function doPick() {
       const { picksLeft } = getRemainingCounts();
-      if (!gameStarted || isRolling || gameOver || pickLocked || picksLeft <= 0 || getCooldownSec("pick") > 0) return;
-      if (selectedSymbols.length !== pickCount) return;
+      const count = selectedSymbols.length;
+      if (!gameStarted || isRolling || gameOver || pickLocked || count < 1 || count > MAX_SELECTED_SYMBOLS || picksLeft < count || getCooldownSec("pick") > 0) return;
       if (registerSpam()) return;
       recordStreak("pick");
       const chosen = [...selectedSymbols];
       isRolling = true;
-      points -= PEEK_COSTS[pickCount];
-      picksUsed += 1;
-      grantRoundBonus(1, "pick");
+      points -= PEEK_COSTS[count];
+      picksUsed += count;
+      grantRoundBonus(count, `${count}-symbol pick`);
       syncActionLabels();
       syncButtonStates();
 
@@ -2614,16 +2618,16 @@ Controls:
 
     function doCombo() {
       const { comboLeft } = getRemainingCounts();
-      if (!gameStarted || isRolling || gameOver || spinLocked || pickLocked || comboLeft <= 0 || getCooldownSec("spin") > 0 || getCooldownSec("combo") > 0) return;
-      if (selectedSymbols.length !== pickCount) return;
+      const count = selectedSymbols.length;
+      if (!gameStarted || isRolling || gameOver || spinLocked || pickLocked || count < 1 || count > MAX_SELECTED_SYMBOLS || comboLeft < count || getCooldownSec("spin") > 0 || getCooldownSec("combo") > 0) return;
       if (registerSpam()) return;
       recordStreak("combo");
       const chosen = [...selectedSymbols];
       isRolling = true;
-      points -= (COMBO_PEEK_COSTS[pickCount] + SPIN_COST);
-      picksUsed += 1;
+      points -= (COMBO_PEEK_COSTS[count] + SPIN_COST);
+      picksUsed += count;
       spinsUsed += 1;
-      grantRoundBonus(2, "combo");
+      grantRoundBonus(1 + count, `${count}-symbol combo`);
       syncActionLabels();
       syncButtonStates();
 
@@ -2681,8 +2685,6 @@ Controls:
       stagedRollPicks = null; revealedPeekSlots = {}; recentActionPresses = [];
       outcomeBanner.textContent = "";
       peekBanner.textContent = "";
-      pickCount = 1;
-      document.querySelector('#peekRadios input[value="1"]').checked = true;
       currentDisplayed = Array(COUNT).fill("·");
       reelCanvases.forEach((c) => drawStaticSlot(c, "·"));
       refreshSymButtons();
@@ -2729,10 +2731,6 @@ Controls:
       renderLeaderboard();
     });
 
-    document.querySelectorAll('#peekRadios input[type="radio"]').forEach((r) => {
-      r.addEventListener("change", () => { pickCount = Number(r.value); refreshSymButtons(); });
-    });
-
     spinBtn.addEventListener("click", doSpin);
     pickBtn.addEventListener("click", doPick);
     comboBtn.addEventListener("click", doCombo);
@@ -2771,6 +2769,8 @@ Controls:
       startPointsPenalty = START_PENALTY_AMOUNT;
       resetRound(START_POINTS - startPointsPenalty, false);
     });
+
+    restartReviveBtn.addEventListener("click", activateReviveItem);
 
     invInstantBtn.addEventListener("click", () => {
       if (instantInv <= 0 || instantActiveRound) return;
