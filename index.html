@@ -724,11 +724,11 @@
         <aside class="left-dock" id="leftDock">
           <div class="inventory-stack">
             <button class="shop-trigger-btn" id="openShopBtn">🛒 Shop</button>
-            <button class="inv-btn" id="invInstantBtn" disabled>⚡ Instant (x0)</button>
             <button class="inv-btn" id="invPeekBtn" disabled>👁 Peek (x0)</button>
+            <button class="inv-btn" id="invReviveBtn" disabled>♻ Revive (x0)</button>
+            <button class="inv-btn" id="invInstantBtn" disabled>⚡ Instant (x0)</button>
             <button class="inv-btn" id="invRareBtn" disabled>🔮 Rare (x0)</button>
             <button class="inv-btn" id="invPackBtn" disabled>➕50 (x0)</button>
-            <button class="inv-btn" id="invReviveBtn" disabled>♻ Revive (x0)</button>
             <button class="inv-btn" id="invDoubleBtn" disabled>✨ 2x Bonus (x0)</button>
           </div>
         </aside>
@@ -834,15 +834,21 @@
       <div class="bonus-text" style="text-align:center; margin-bottom:14px;" id="shopBonusLabel">Bonus Points: 0</div>
 
       <div class="shop-card">
-        <h2 class="shop-card-title">Instant Roll — Round Item</h2>
-        <p class="shop-card-desc">Adds 1 Instant Roll to your left inventory. Click it in a round to skip roll animations.</p>
-        <button class="shop-buy-btn" style="background:#fef3c7;" id="shopInstantBtn">Buy +1 Instant Roll (300 Bonus)</button>
-      </div>
-
-      <div class="shop-card">
         <h2 class="shop-card-title">Random Symbol — Peek 1 Slot (Inventory Item)</h2>
         <p class="shop-card-desc">Adds 1 Random Symbol Peek to your left inventory. Click it in a round, then click any slot to reveal a symbol.</p>
         <button class="shop-buy-btn" style="background:#ede9fe;" id="shopPeekBtn">Buy +1 Random Symbol (150 Bonus)</button>
+      </div>
+
+      <div class="shop-card">
+        <h2 class="shop-card-title">Revive — Rescue Run &amp; Refill Actions (Inventory Item)</h2>
+        <p class="shop-card-desc">Adds 1 Revive to your inventory. Use it when out of spins/locks or after a failed round to rescue your run with 1,500+ pts and fresh spins/locks.</p>
+        <button class="shop-buy-btn" style="background:#dcfce7;" id="shopReviveBtn">Buy +1 Revive (250 Bonus)</button>
+      </div>
+
+      <div class="shop-card">
+        <h2 class="shop-card-title">Instant Roll — Round Item</h2>
+        <p class="shop-card-desc">Adds 1 Instant Roll to your left inventory. Click it in a round to skip roll animations.</p>
+        <button class="shop-buy-btn" style="background:#fef3c7;" id="shopInstantBtn">Buy +1 Instant Roll (300 Bonus)</button>
       </div>
 
       <div class="shop-card">
@@ -855,12 +861,6 @@
         <h2 class="shop-card-title">+50 Spins &amp; +50 Locks (Inventory Item)</h2>
         <p class="shop-card-desc">Adds 1 +50 Pack to your left inventory. Click it in a round for +50 spins and +50 picks.</p>
         <button class="shop-buy-btn" style="background:#dbeafe;" id="shopPackBtn">Buy +1 Pack (500 Bonus)</button>
-      </div>
-
-      <div class="shop-card">
-        <h2 class="shop-card-title">Revive — Rescue Run &amp; Refill Actions (Inventory Item)</h2>
-        <p class="shop-card-desc">Adds 1 Revive to your inventory. Use it when out of spins/locks or after a failed round to rescue your run with 1,500+ pts and fresh spins/locks.</p>
-        <button class="shop-buy-btn" style="background:#dcfce7;" id="shopReviveBtn">Buy +1 Revive (250 Bonus)</button>
       </div>
 
       <div class="shop-card">
@@ -996,10 +996,9 @@ Roll Modes & Locks:
 • Anti-Spam: Rapidly pressing action buttons triggers a -500 Point spam penalty.
 
 Bonus Shop & Inventory:
-• Bonus Shop & Inventory:
 • Gray = 0 in inventory | Orange = 1+ ready | Purple = used this round.
 • You can use ONE item type per round (multiple charges allowed), raising the goal to 5,000 pts. Unused items carry over on a WIN.
-• ⚡ Instant (300 Bonus) | 👁 Peek (150 Bonus) | 🔮 Rare (450 Bonus) | ➕50 (500 Bonus) | ♻ Revive (250 Bonus) | ✨ 2x Bonus (500 Bonus)
+• 👁 Peek (150 Bonus) | ♻ Revive (250 Bonus) | ⚡ Instant (300 Bonus) | 🔮 Rare (450 Bonus) | ➕50 (500 Bonus) | ✨ 2x Bonus (500 Bonus)
 
 Controls:
 • Press F11 to toggle Fullscreen (Esc to exit Fullscreen).`;
