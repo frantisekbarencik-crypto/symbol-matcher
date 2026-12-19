@@ -739,6 +739,8 @@
             <button class="inv-btn" id="invPeekBtn" disabled>👁 Peek (x0)</button>
             <button class="inv-btn" id="invRareBtn" disabled>🔮 Rare (x0)</button>
             <button class="inv-btn" id="invPackBtn" disabled>➕50 (x0)</button>
+            <button class="inv-btn" id="invReviveBtn" disabled>♻ Revive (x0)</button>
+            <button class="inv-btn" id="invDoubleBtn" disabled>✨ 2x Bonus (x0)</button>
           </div>
         </aside>
 
@@ -850,25 +852,37 @@
       <div class="shop-card">
         <h2 class="shop-card-title">Instant Roll — Round Item</h2>
         <p class="shop-card-desc">Adds 1 Instant Roll to your left inventory. Click it in a round to skip roll animations.</p>
-        <button class="shop-buy-btn" style="background:#fef3c7;" id="shopInstantBtn">Buy +1 Instant Roll (120 Bonus)</button>
+        <button class="shop-buy-btn" style="background:#fef3c7;" id="shopInstantBtn">Buy +1 Instant Roll (300 Bonus)</button>
       </div>
 
       <div class="shop-card">
-        <h2 class="shop-card-title">Peek 1 Random Symbol (Inventory Item)</h2>
-        <p class="shop-card-desc">Adds 1 Peek to your left inventory. Click it in a round, then click any slot to reveal it.</p>
-        <button class="shop-buy-btn" style="background:#ede9fe;" id="shopPeekBtn">Buy +1 Peek (300 Bonus)</button>
+        <h2 class="shop-card-title">Random Symbol — Peek 1 Slot (Inventory Item)</h2>
+        <p class="shop-card-desc">Adds 1 Random Symbol Peek to your left inventory. Click it in a round, then click any slot to reveal a symbol.</p>
+        <button class="shop-buy-btn" style="background:#ede9fe;" id="shopPeekBtn">Buy +1 Random Symbol (150 Bonus)</button>
       </div>
 
       <div class="shop-card">
         <h2 class="shop-card-title">Rare Boost — Whole Round Odds (Inventory Item)</h2>
         <p class="shop-card-desc">Adds 1 Rare Boost to your inventory. Activate it to boost rare symbol chances for the entire round.</p>
-        <button class="shop-buy-btn" style="background:#f3e8ff;" id="shopRareBtn">Buy +1 Rare Boost (600 Bonus)</button>
+        <button class="shop-buy-btn" style="background:#f3e8ff;" id="shopRareBtn">Buy +1 Rare Boost (450 Bonus)</button>
       </div>
 
       <div class="shop-card">
         <h2 class="shop-card-title">+50 Spins &amp; +50 Locks (Inventory Item)</h2>
         <p class="shop-card-desc">Adds 1 +50 Pack to your left inventory. Click it in a round for +50 spins and +50 picks.</p>
-        <button class="shop-buy-btn" style="background:#dbeafe;" id="shopPackBtn">Buy +1 Pack (650 Bonus)</button>
+        <button class="shop-buy-btn" style="background:#dbeafe;" id="shopPackBtn">Buy +1 Pack (500 Bonus)</button>
+      </div>
+
+      <div class="shop-card">
+        <h2 class="shop-card-title">Revive — Rescue Run &amp; Refill Actions (Inventory Item)</h2>
+        <p class="shop-card-desc">Adds 1 Revive to your inventory. Use it when out of spins/locks or after a failed round to rescue your run with +350 pts and fresh spins/locks.</p>
+        <button class="shop-buy-btn" style="background:#dcfce7;" id="shopReviveBtn">Buy +1 Revive (250 Bonus)</button>
+      </div>
+
+      <div class="shop-card">
+        <h2 class="shop-card-title">Double Bonus Points — 2x Round Multiplier (Inventory Item)</h2>
+        <p class="shop-card-desc">Adds 1 Double Bonus Points item to your inventory. Activate it for the current round to double bonus points earned on matches and wins.</p>
+        <button class="shop-buy-btn" style="background:#fce7f3;" id="shopDoubleBtn">Buy +1 Double Bonus (500 Bonus)</button>
       </div>
 
       <div class="center-row">
@@ -906,11 +920,14 @@
     const WIN_BONUS_POINTS = 122;
 
     const BONUS_RESTART_COST = 2;
-    const SHOP_INSTANT_ROLL_COST = 120;
-    const SHOP_PEEK_COST = 300;
-    const SHOP_RARE_BOOST_COST = 600;
-    const SHOP_EXTRA_CAPACITY_COST = 650;
+    const SHOP_INSTANT_ROLL_COST = 300;
+    const SHOP_PEEK_COST = 150;
+    const SHOP_RARE_BOOST_COST = 450;
+    const SHOP_EXTRA_CAPACITY_COST = 500;
+    const SHOP_REVIVE_COST = 250;
+    const SHOP_DOUBLE_BONUS_COST = 500;
     const SHOP_EXTRA_AMOUNT = 50;
+    const REVIVE_RESCUE_POINTS = 350;
     const TEST_BONUS_GRANT = 1000;
 
     const SPAM_PENALTY = 500;
@@ -1138,10 +1155,10 @@ Controls:
     let packInv = 0;
     let peekInv = 0;
     let peekArmed = false;
-
-    let roundCommittedItem = null;
-    let roundUsedAnyItem = false;
-    let darkMode = false;
+    let reviveInv = 0;
+    let reviveUsedRound = false;
+    let doubleBonusInv = 0;
+    let doubleBonusActiveRound = false;
     let isRolling = false;
     let gameStarted = false;
     let gameOver = false;
@@ -1217,6 +1234,12 @@ Controls:
     const invPeekBtn = document.getElementById("invPeekBtn");
     const invRareBtn = document.getElementById("invRareBtn");
     const invPackBtn = document.getElementById("invPackBtn");
+    const invReviveBtn = document.getElementById("invReviveBtn");
+    const invDoubleBtn = document.getElementById("invDoubleBtn");
+
+    let darkMode = document.documentElement.getAttribute("data-theme") === "dark";
+    let roundCommittedItem = null;
+    let roundUsedAnyItem = false;
 
     const reelCanvases = [];
     for (let i = 0; i < COUNT; i++) {
@@ -2119,7 +2142,10 @@ Controls:
       speedBtn.textContent = instantActiveRound
         ? "Mode: Instant (Round)"
         : (fastMode ? "Mode: Fast (Drop)" : "Mode: Slow (5s Roll)");
-      goalLabel.textContent = `Goal: ${getActiveWinTarget().toLocaleString()} pts${rareActiveRound ? " • Rare Odds ON" : ""}`;
+      const statusParts = [];
+      if (rareActiveRound) statusParts.push("Rare Odds ON");
+      if (doubleBonusActiveRound) statusParts.push("2x Bonus Points ON");
+      goalLabel.textContent = `Goal: ${getActiveWinTarget().toLocaleString()} pts${statusParts.length ? " • " + statusParts.join(" • ") : ""}`;
     }
 
     function styleInvButton(btn, label, count, used, canClick, armed = false) {
@@ -2143,28 +2169,43 @@ Controls:
     }
 
     function syncShopDisplay() {
-      const active = gameStarted && !isRolling && !gameOver;
+      const canReviveNow = gameStarted && !isRolling && reviveInv > 0 && (
+        roundFailed ||
+        spinLocked ||
+        pickLocked ||
+        getRemainingCounts().spinsLeft <= 0 ||
+        getRemainingCounts().picksLeft <= 0 ||
+        points <= 100
+      );
+      const active = gameStarted && !isRolling && (!gameOver || canReviveNow);
       if (!active || peekInv <= 0) peekArmed = false;
 
-      document.getElementById("openShopBtn").disabled = !active;
-      styleInvButton(invInstantBtn, "⚡ Instant", instantInv, roundCommittedItem === "instant", active && (roundCommittedItem === null || roundCommittedItem === "instant") && instantInv > 0 && !instantActiveRound, instantActiveRound);
-      styleInvButton(invPeekBtn, "👁 Peek", peekInv, roundCommittedItem === "peek", active && (roundCommittedItem === null || roundCommittedItem === "peek") && peekInv > 0, peekArmed);
-      styleInvButton(invRareBtn, "🔮 Rare", rareInv, roundCommittedItem === "rare", active && (roundCommittedItem === null || roundCommittedItem === "rare") && rareInv > 0 && !rareActiveRound, rareActiveRound);
-      styleInvButton(invPackBtn, "➕50", packInv, roundCommittedItem === "pack", active && (roundCommittedItem === null || roundCommittedItem === "pack") && packInv > 0, false);
+      document.getElementById("openShopBtn").disabled = !(gameStarted && !isRolling && !gameOver);
+      styleInvButton(invInstantBtn, "⚡ Instant", instantInv, roundCommittedItem === "instant", !gameOver && (roundCommittedItem === null || roundCommittedItem === "instant") && instantInv > 0 && !instantActiveRound, instantActiveRound);
+      styleInvButton(invPeekBtn, "👁 Peek", peekInv, roundCommittedItem === "peek", !gameOver && (roundCommittedItem === null || roundCommittedItem === "peek") && peekInv > 0, peekArmed);
+      styleInvButton(invRareBtn, "🔮 Rare", rareInv, roundCommittedItem === "rare", !gameOver && (roundCommittedItem === null || roundCommittedItem === "rare") && rareInv > 0 && !rareActiveRound, rareActiveRound);
+      styleInvButton(invPackBtn, "➕50", packInv, roundCommittedItem === "pack", !gameOver && (roundCommittedItem === null || roundCommittedItem === "pack") && packInv > 0, false);
+      styleInvButton(invReviveBtn, "♻ Revive", reviveInv, reviveUsedRound || roundCommittedItem === "revive", canReviveNow && (roundCommittedItem === null || roundCommittedItem === "revive"), false);
+      styleInvButton(invDoubleBtn, "✨ 2x Bonus", doubleBonusInv, doubleBonusActiveRound || roundCommittedItem === "double", !gameOver && (roundCommittedItem === null || roundCommittedItem === "double") && doubleBonusInv > 0 && !doubleBonusActiveRound, doubleBonusActiveRound);
 
       if (peekArmed) {
         peekBanner.textContent = "Peek armed: click any of the 4 slots to reveal it.";
       } else {
         const entries = Object.entries(revealedPeekSlots).sort((a, b) => Number(a[0]) - Number(b[0]));
-        peekBanner.textContent = entries.length ? "Peeked Slots -> " + entries.map(([i, s]) => `#${Number(i) + 1}: ${s}`).join(" | ") : "";
+        const peekText = entries.length ? "Peeked Slots -> " + entries.map(([i, s]) => `#${Number(i) + 1}: ${s}`).join(" | ") : "";
+        const boostText = doubleBonusActiveRound ? "✨ Double Bonus Points ACTIVE for this round (2x bonus earned on wins & matches)" : "";
+        peekBanner.textContent = [peekText, boostText].filter(Boolean).join(" • ");
       }
 
       bonusLabel.textContent = `Bonus Points: ${bonusPoints}`;
       shopBonusLabel.textContent = `Bonus Points: ${bonusPoints}`;
-      document.getElementById("shopInstantBtn").disabled = !(active && bonusPoints >= SHOP_INSTANT_ROLL_COST);
-      document.getElementById("shopPeekBtn").disabled = !(active && bonusPoints >= SHOP_PEEK_COST);
-      document.getElementById("shopRareBtn").disabled = !(active && bonusPoints >= SHOP_RARE_BOOST_COST);
-      document.getElementById("shopPackBtn").disabled = !(active && bonusPoints >= SHOP_EXTRA_CAPACITY_COST);
+      const shopAvailable = gameStarted && !isRolling && !gameOver;
+      document.getElementById("shopInstantBtn").disabled = !(shopAvailable && bonusPoints >= SHOP_INSTANT_ROLL_COST);
+      document.getElementById("shopPeekBtn").disabled = !(shopAvailable && bonusPoints >= SHOP_PEEK_COST);
+      document.getElementById("shopRareBtn").disabled = !(shopAvailable && bonusPoints >= SHOP_RARE_BOOST_COST);
+      document.getElementById("shopPackBtn").disabled = !(shopAvailable && bonusPoints >= SHOP_EXTRA_CAPACITY_COST);
+      document.getElementById("shopReviveBtn").disabled = !(shopAvailable && bonusPoints >= SHOP_REVIVE_COST);
+      document.getElementById("shopDoubleBtn").disabled = !(shopAvailable && bonusPoints >= SHOP_DOUBLE_BONUS_COST);
     }
 
     function syncButtonStates() {
@@ -2253,47 +2294,106 @@ Controls:
       return SYMBOLS[SYMBOLS.length - 1];
     }
 
-    function consumeStagedRoll() {
-      const wasRare = commonRollStreak >= rareRollThreshold;
-      const picks = stagedRollPicks ? [...stagedRollPicks] : Array.from({ length: COUNT }, () => weightedChoice(getActiveWeights()));
-      if (rareActiveRound || wasRare) resetCommonCycle();
-      else if (picks.some((s) => COMMON_SYMBOLS.has(s))) commonRollStreak += 1;
-      else resetCommonCycle();
+    function ensureStagedRoll() {
+      if (!stagedRollPicks) {
+        const weights = getActiveWeights();
+        stagedRollPicks = Array.from({ length: COUNT }, () => weightedChoice(weights));
+      }
+      return stagedRollPicks;
+    }
 
+    function consumeStagedRoll() {
+      const picks = [...ensureStagedRoll()];
       stagedRollPicks = null;
       revealedPeekSlots = {};
-      peekArmed = false;
-      syncShopDisplay();
+      lastWinSymbol = null;
+      highlightedWinSlots = new Set();
+      if (picks.every((s) => COMMON_SYMBOLS.has(s))) {
+        commonRollStreak += 1;
+      } else {
+        resetCommonCycle();
+      }
       return picks;
     }
 
     function usePeekOnSlot(slotIdx) {
-      if (!gameStarted || isRolling || gameOver || !peekArmed || peekInv <= 0 || slotIdx in revealedPeekSlots) return;
+      if (!peekArmed || !gameStarted || isRolling || gameOver) return;
+      if (peekInv <= 0) {
+        peekArmed = false;
+        syncShopDisplay();
+        return;
+      }
+      const staged = ensureStagedRoll();
+      const revealedSym = staged[slotIdx];
       peekInv -= 1;
+      peekArmed = false;
       roundCommittedItem = "peek";
       roundUsedAnyItem = true;
-      peekArmed = false;
-      if (!stagedRollPicks) stagedRollPicks = Array.from({ length: COUNT }, () => weightedChoice(getActiveWeights()));
-      const sym = stagedRollPicks[slotIdx];
-      revealedPeekSlots[slotIdx] = sym;
-      drawStaticSlot(reelCanvases[slotIdx], sym, { peekMark: true });
+      revealedPeekSlots[slotIdx] = revealedSym;
+      drawStaticSlot(reelCanvases[slotIdx], revealedSym, { peekMark: true });
       syncModeLabels();
       syncShopDisplay();
+      syncButtonStates();
     }
 
     function registerSpam() {
       const now = performance.now();
-      recentActionPresses = recentActionPresses.filter((t) => now - t <= SPAM_WINDOW_MS);
+      recentActionPresses = recentActionPresses.filter((ts) => now - ts <= SPAM_WINDOW_MS);
       recentActionPresses.push(now);
       if (recentActionPresses.length >= SPAM_CLICK_THRESHOLD) {
         recentActionPresses = [];
         points -= SPAM_PENALTY;
-        flashLoss(4);
-        burstOutcomeFireworks("loss");
+        outcomeBanner.style.color = darkMode ? "#f87171" : "#dc2626";
+        outcomeBanner.textContent = `Spam penalty: -${SPAM_PENALTY} Points! Slow down between clicks.`;
         syncButtonStates();
-        if (checkEndState()) return true;
+        flashLoss(3);
+        checkEndState();
+        return true;
       }
       return false;
+    }
+
+    function grantRoundBonus(baseAmount, reasonLabel = "bonus") {
+      const mult = doubleBonusActiveRound ? 2 : 1;
+      const earned = Math.max(0, Math.trunc(baseAmount)) * mult;
+      if (earned <= 0) return 0;
+      bonusPoints += earned;
+      roundMoveBonus += earned;
+      saveBonusPoints(bonusPoints);
+      if (mult > 1) {
+        outcomeBanner.style.color = darkMode ? "#f472b6" : "#be185d";
+        outcomeBanner.textContent = `✨ 2x Bonus Active: +${earned} Bonus Points (${reasonLabel})!`;
+      }
+      return earned;
+    }
+
+    function activateReviveItem() {
+      if (!gameStarted || isRolling || reviveInv <= 0) return;
+      if (roundCommittedItem !== null && roundCommittedItem !== "revive") return;
+      reviveInv -= 1;
+      reviveUsedRound = true;
+      roundCommittedItem = "revive";
+      roundUsedAnyItem = true;
+      gameOver = false;
+      roundFailed = false;
+      spinLocked = false;
+      pickLocked = false;
+      spinsUsed = 0;
+      picksUsed = 0;
+      actionStreaks.spin = 0;
+      actionStreaks.pick = 0;
+      actionStreaks.combo = 0;
+      actionCooldownEnds.spin = 0;
+      actionCooldownEnds.pick = 0;
+      actionCooldownEnds.combo = 0;
+      points = Math.max(points + REVIVE_RESCUE_POINTS, REVIVE_RESCUE_POINTS);
+      boardCard.style.borderColor = darkMode ? "#34d399" : "#10b981";
+      outcomeBanner.style.color = darkMode ? "#4ade80" : "#15803d";
+      outcomeBanner.textContent = `♻ Revived! Points set to ${points} and spins/locks refreshed (Goal: ${getActiveWinTarget().toLocaleString()} pts).`;
+      syncActionLabels();
+      syncButtonStates();
+      syncModeLabels();
+      syncShopDisplay();
     }
 
     function finalizeRound(won) {
@@ -2304,9 +2404,9 @@ Controls:
       }
       if (won) {
         startPointsPenalty = 0;
-        bonusPoints += roundMoveBonus + WIN_BONUS_POINTS;
+        const winBonusEarned = grantRoundBonus(WIN_BONUS_POINTS, "round win");
         outcomeBanner.style.color = darkMode ? "#4ade80" : "#15803d";
-        outcomeBanner.textContent = `Round Won! +1 Win recorded for ${activeNickname} (+${WIN_BONUS_POINTS} Bonus).`;
+        outcomeBanner.textContent = `Round Won! +1 Win recorded for ${activeNickname} (+${winBonusEarned} Bonus).`;
       } else {
         const kept = roundMoveBonus > 0 ? Math.ceil(roundMoveBonus * 0.25) : 0;
         bonusPoints -= (roundMoveBonus - kept);
@@ -2430,16 +2530,18 @@ Controls:
       isRolling = true;
       points -= SPIN_COST;
       spinsUsed += 1;
-      bonusPoints += 1; roundMoveBonus += 1;
-      saveBonusPoints(bonusPoints);
+      grantRoundBonus(1, "spin");
       syncActionLabels();
       syncButtonStates();
 
       const finalPicks = consumeStagedRoll();
       animateRoll(finalPicks, () => {
         const { sym, payout, slots, isFour } = evaluateRollOfAKind(finalPicks);
-        if (sym) points += payout;
-        if (spinsUsed >= MAX_SPINS + roundExtraSpins) { spinLocked = true; bonusPoints += 1; roundMoveBonus += 1; saveBonusPoints(bonusPoints); }
+        if (sym) {
+          points += payout;
+          grantRoundBonus(isFour ? 10 : 4, `${sym} match`);
+        }
+        if (spinsUsed >= MAX_SPINS + roundExtraSpins) { spinLocked = true; grantRoundBonus(1, "spin lock"); }
         isRolling = false;
         syncActionLabels();
         syncButtonStates();
@@ -2486,8 +2588,7 @@ Controls:
       isRolling = true;
       points -= PEEK_COSTS[pickCount];
       picksUsed += 1;
-      bonusPoints += 1; roundMoveBonus += 1;
-      saveBonusPoints(bonusPoints);
+      grantRoundBonus(1, "pick");
       syncActionLabels();
       syncButtonStates();
 
@@ -2496,7 +2597,10 @@ Controls:
         const res = scorePick(chosen, finalPicks);
         const wonPick = res.gain > 0;
         points += wonPick ? res.gain : -PICK_PENALTY;
-        if (picksUsed >= MAX_PICKS + roundExtraPicks) { pickLocked = true; bonusPoints += 1; roundMoveBonus += 1; saveBonusPoints(bonusPoints); }
+        if (wonPick) {
+          grantRoundBonus(res.isFour ? 12 : 5, "pick match");
+        }
+        if (picksUsed >= MAX_PICKS + roundExtraPicks) { pickLocked = true; grantRoundBonus(1, "pick lock"); }
         isRolling = false;
         syncActionLabels();
         syncButtonStates();
@@ -2522,8 +2626,7 @@ Controls:
       points -= (COMBO_PEEK_COSTS[pickCount] + SPIN_COST);
       picksUsed += 1;
       spinsUsed += 1;
-      bonusPoints += 2; roundMoveBonus += 2;
-      saveBonusPoints(bonusPoints);
+      grantRoundBonus(2, "combo");
       syncActionLabels();
       syncButtonStates();
 
@@ -2531,13 +2634,19 @@ Controls:
       animateRoll(finalPicks, () => {
         const roll = evaluateRollOfAKind(finalPicks);
         const spinHit = Boolean(roll.sym);
-        if (spinHit) points += roll.payout;
-        if (spinsUsed >= MAX_SPINS + roundExtraSpins) { spinLocked = true; bonusPoints += 1; roundMoveBonus += 1; saveBonusPoints(bonusPoints); }
+        if (spinHit) {
+          points += roll.payout;
+          grantRoundBonus(roll.isFour ? 12 : 5, `${roll.sym} combo match`);
+        }
+        if (spinsUsed >= MAX_SPINS + roundExtraSpins) { spinLocked = true; grantRoundBonus(1, "spin lock"); }
 
         const pickRes = scorePick(chosen, finalPicks);
         const pickHit = pickRes.gain > 0;
         points += pickHit ? pickRes.gain : -COMBO_PICK_PENALTY;
-        if (picksUsed >= MAX_PICKS + roundExtraPicks) { pickLocked = true; bonusPoints += 1; roundMoveBonus += 1; saveBonusPoints(bonusPoints); }
+        if (pickHit) {
+          grantRoundBonus(pickRes.isFour ? 12 : 5, "combo pick match");
+        }
+        if (picksUsed >= MAX_PICKS + roundExtraPicks) { pickLocked = true; grantRoundBonus(1, "pick lock"); }
 
         isRolling = false;
         syncActionLabels();
@@ -2566,13 +2675,15 @@ Controls:
       selectedSymbols = [];
       spinsUsed = 0; picksUsed = 0; roundExtraSpins = 0; roundExtraPicks = 0; roundMoveBonus = 0;
       spinLocked = false; pickLocked = false;
-      if (!carryInv) { instantInv = 0; rareInv = 0; packInv = 0; peekInv = 0; }
+      if (!carryInv) { instantInv = 0; rareInv = 0; packInv = 0; peekInv = 0; reviveInv = 0; doubleBonusInv = 0; }
       instantActiveRound = false; rareActiveRound = false; peekArmed = false;
+      reviveUsedRound = false; doubleBonusActiveRound = false;
       roundCommittedItem = null; roundUsedAnyItem = false;
       isRolling = false; gameOver = false; roundFailed = false; roundWon = false;
       lastWinSymbol = null; highlightedWinSlots = new Set();
       stagedRollPicks = null; revealedPeekSlots = {}; recentActionPresses = [];
       outcomeBanner.textContent = "";
+      peekBanner.textContent = "";
       pickCount = 1;
       document.querySelector('#peekRadios input[value="1"]').checked = true;
       currentDisplayed = Array(COUNT).fill("·");
@@ -2692,6 +2803,19 @@ Controls:
       syncActionLabels(); syncModeLabels(); syncShopDisplay(); syncButtonStates();
     });
 
+    invReviveBtn.addEventListener("click", activateReviveItem);
+
+    invDoubleBtn.addEventListener("click", () => {
+      if (doubleBonusInv <= 0 || doubleBonusActiveRound) return;
+      doubleBonusInv -= 1;
+      doubleBonusActiveRound = true;
+      roundCommittedItem = "double";
+      roundUsedAnyItem = true;
+      syncModeLabels();
+      syncShopDisplay();
+      syncButtonStates();
+    });
+
     document.getElementById("openShopBtn").addEventListener("click", () => {
       if (!gameStarted || isRolling || gameOver) return;
       gameScreen.classList.add("hidden");
@@ -2723,6 +2847,16 @@ Controls:
     document.getElementById("shopPackBtn").addEventListener("click", () => {
       if (bonusPoints < SHOP_EXTRA_CAPACITY_COST) return;
       bonusPoints -= SHOP_EXTRA_CAPACITY_COST; packInv += 1; saveBonusPoints(bonusPoints); syncShopDisplay();
+    });
+
+    document.getElementById("shopReviveBtn").addEventListener("click", () => {
+      if (bonusPoints < SHOP_REVIVE_COST) return;
+      bonusPoints -= SHOP_REVIVE_COST; reviveInv += 1; saveBonusPoints(bonusPoints); syncShopDisplay();
+    });
+
+    document.getElementById("shopDoubleBtn").addEventListener("click", () => {
+      if (bonusPoints < SHOP_DOUBLE_BONUS_COST) return;
+      bonusPoints -= SHOP_DOUBLE_BONUS_COST; doubleBonusInv += 1; saveBonusPoints(bonusPoints); syncShopDisplay();
     });
 
     const grantTest = () => { bonusPoints += TEST_BONUS_GRANT; saveBonusPoints(bonusPoints); syncShopDisplay(); syncButtonStates(); };
