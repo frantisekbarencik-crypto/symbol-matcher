@@ -345,13 +345,15 @@
       z-index: 1;
       display: flex;
       justify-content: center;
-      flex-wrap: wrap;
+      align-items: center;
+      flex-wrap: nowrap;
       gap: 16px;
     }
 
     .reel-canvas {
       width: 104px;
       height: 122px;
+      flex: 0 1 auto;
       border-radius: 6px;
       border: 2px solid var(--slot-border);
       background: var(--slot-bg);
@@ -668,6 +670,36 @@
       .leaderboard-panel {
         width: 100%;
         max-width: 620px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell {
+        padding: 12px 10px 24px;
+      }
+
+      .board-card {
+        padding: 12px 10px;
+      }
+
+      .reels-row {
+        gap: 6px;
+      }
+
+      .reel-canvas {
+        width: calc((100% - 18px) / 4);
+        max-width: 82px;
+        height: auto;
+        aspect-ratio: 104 / 122;
+      }
+
+      .sym-row {
+        gap: 6px;
+      }
+
+      .sym-canvas {
+        width: 44px;
+        height: 36px;
       }
     }
   </style>
